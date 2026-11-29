@@ -341,6 +341,9 @@ export function AdminContent() {
         <button onClick={generarCarrusel} disabled={loadingCarrusel} style={{ ...s.btnGen, background: "#7B6FA0", ...(loadingCarrusel ? s.dis : {}) }}>
           {loadingCarrusel ? "Generando carrusel…" : "Generar carrusel"}
         </button>
+        <p style={{ fontSize: 12, color: "#888880", textAlign: "center", marginTop: 8, marginBottom: 0 }}>
+          Basado en los tránsitos activos esta semana
+        </p>
         {errorCarrusel && <div style={s.error}>{errorCarrusel}</div>}
 
         {loadingCarrusel && (
