@@ -2,6 +2,8 @@ import Anthropic from "@anthropic-ai/sdk";
 import { NextRequest, NextResponse } from "next/server";
 import { getTransitosGenerales } from "@/lib/transitos-cache";
 
+export const dynamic = "force-dynamic";
+
 const client = new Anthropic();
 
 const TONO = `Escribe en español chileno. Tono misterioso y directo, no explicativo. Usa siempre tuteo (tú, tienes, puedes, vas). NUNCA uses voseo (vos, tenés, podés, hacés). Sin markdown, sin asteriscos, sin hashtags. Máximo 3 oraciones por post. No uses más de un emoji por post.`;

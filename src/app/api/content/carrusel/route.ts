@@ -2,6 +2,8 @@ import Anthropic from "@anthropic-ai/sdk";
 import { NextResponse } from "next/server";
 import { getTransitosGenerales } from "@/lib/transitos-cache";
 
+export const dynamic = "force-dynamic";
+
 const client = new Anthropic();
 
 export type CarruselData = {
