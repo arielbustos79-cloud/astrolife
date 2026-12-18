@@ -19,7 +19,17 @@ function formatBirthSubtitle(data: BirthFormData) {
   return `${day}/${month}/${year} · ${data.time}h`;
 }
 
-export function CartaNatalPageClient() {
+type GuiaLink = { href: string; title: string };
+
+export function CartaNatalPageClient({ guia }: { guia: GuiaLink | null }) {
+  const guiaLink = guia && (
+    <p className="mt-3 text-[12px] text-ink-muted">
+      Guía:{" "}
+      <Link href={guia.href} className="text-gold underline underline-offset-2">
+        {guia.title}
+      </Link>
+    </p>
+  );
   const [birthData, setBirthData] = useState<BirthFormData | null>(null);
   const [chart, setChart] = useState<NatalChart | null>(null);
   const [loading, setLoading] = useState(false);
@@ -150,6 +160,7 @@ export function CartaNatalPageClient() {
           <p className="mt-1 text-sm leading-[1.6] text-ink-muted">
             En AstroLife la calculamos con tu fecha, hora y lugar de nacimiento. Si la guardas con tu correo, Astrid la usa para interpretarla contigo.
           </p>
+          {guiaLink}
         </div>
         <BottomNav />
       </div>
@@ -180,6 +191,7 @@ export function CartaNatalPageClient() {
                 En AstroLife la calculamos con tu fecha, hora y lugar de nacimiento. Si la guardas con tu correo, Astrid la usa para interpretarla contigo.
               </p>
             )}
+            {!birthData && guiaLink}
           </div>
           <BirthDataForm
             onSubmit={handleSubmit}

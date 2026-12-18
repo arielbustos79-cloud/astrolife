@@ -4,6 +4,7 @@ import { NavHeader } from "@/components/ui/NavHeader";
 import { ZODIAC_SIGNS, getZodiacSign } from "@/lib/zodiac";
 import { getSignoInfo } from "@/lib/signos-info";
 import { generarHoroscopo } from "@/lib/horoscopo-servidor";
+import { getGuiasPublicadas } from "@/lib/guias";
 
 export const revalidate = 86400;
 
@@ -288,6 +289,18 @@ export default async function HoroscopoSignoPage({
           className="flex items-center justify-center gap-1 text-[11px]"
           style={{ color: "#888880" }}
         >
+          {getGuiasPublicadas().length > 0 && (
+            <>
+              <Link href="/guias" className="px-2 hover:underline">
+                Guías
+              </Link>
+              <span>·</span>
+            </>
+          )}
+          <Link href="/sobre" className="px-2 hover:underline">
+            Sobre
+          </Link>
+          <span>·</span>
           <Link href="/terminos" className="px-2 hover:underline">
             Términos
           </Link>
