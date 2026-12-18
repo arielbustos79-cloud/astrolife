@@ -3,8 +3,11 @@ const COMMON_DOMAINS = [
   "live.com", "yahoo.com", "yahoo.es", "icloud.com", "protonmail.com",
 ];
 
+// Variantes regionales aceptadas tal cual: no se sugiere corregirlas.
 const REGIONAL_VALID = new Set(
-  ["hotmail", "outlook", "live", "yahoo"].flatMap((p) => ["cl", "es"].map((t) => `${p}.${t}`)),
+  ["gmail", "hotmail", "outlook", "live", "yahoo"].flatMap((p) =>
+    ["cl", "es"].map((t) => `${p}.${t}`),
+  ),
 );
 
 function levenshtein(a: string, b: string): number {
