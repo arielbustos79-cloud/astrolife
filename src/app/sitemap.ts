@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { ZODIAC_SIGNS } from "@/lib/zodiac";
+import { getGuiasPublicadas } from "@/lib/guias";
 
 export const revalidate = 86400;
 
@@ -7,6 +8,8 @@ const SITE = "https://astrolife.cl";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const today = new Date().toISOString().slice(0, 10);
+  const guias = getGuiasPublicadas();
+  const guiasLastModified = guias.map((g) => g.updatedAt).sort().at(-1);
 
   return [
     {
@@ -32,6 +35,22 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: today,
       changeFrequency: "daily" as const,
       priority: 0.8,
+    })),
+    ...(guiasLastModified
+      ? [
+          {
+            url: `${SITE}/guias`,
+            lastModified: guiasLastModified,
+            changeFrequency: "weekly" as const,
+            priority: 0.7,
+          },
+        ]
+      : []),
+    ...guias.map((g) => ({
+      url: `${SITE}/guias/${g.slug}`,
+      lastModified: g.updatedAt,
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
     })),
     {
       url: `${SITE}/terminos`,

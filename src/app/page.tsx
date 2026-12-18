@@ -3,6 +3,8 @@ import Link from "next/link";
 import { ZODIAC_SIGNS } from "@/lib/zodiac";
 import { LandingCta } from "@/components/landing/LandingCta";
 import { QueEsAstrolifeModal } from "@/components/landing/QueEsAstrolifeModal";
+import { SiteFooter } from "@/components/ui/SiteFooter";
+import { getGuiaPublicada } from "@/lib/guias";
 
 export const metadata: Metadata = {
   title: {
@@ -86,6 +88,8 @@ const jsonLdWebSite = {
 };
 
 export default function LandingPage() {
+  const guiaCartaNatal = getGuiaPublicada("carta-natal");
+
   return (
     <div className="flex min-h-screen flex-col bg-bg text-ink">
       <script
@@ -187,17 +191,18 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="border-t border-line px-5 py-5">
-        <p className="mb-2.5 text-center text-[11px] text-ink-muted">© 2026 LongViva SpA</p>
-        <div className="flex items-center justify-center gap-1 text-[11px] text-ink-muted">
-          <Link href="/terminos" className="px-2 hover:text-ink">Términos</Link>
-          <span>·</span>
-          <Link href="/privacidad" className="px-2 hover:text-ink">Privacidad</Link>
-          <span>·</span>
-          <Link href="/contacto" className="px-2 hover:text-ink">Contacto</Link>
-        </div>
-      </footer>
+      {guiaCartaNatal && (
+        <section className="px-4 pb-8">
+          <Link
+            href={`/guias/${guiaCartaNatal.slug}`}
+            className="block text-center text-[12px] text-ink-muted hover:text-gold"
+          >
+            Guía: {guiaCartaNatal.title} →
+          </Link>
+        </section>
+      )}
+
+      <SiteFooter />
 
     </div>
   );

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CartaNatalPageClient } from "@/components/carta/CartaNatalPageClient";
+import { getGuiaPublicada } from "@/lib/guias";
 
 export const metadata: Metadata = {
   title: {
@@ -22,5 +23,10 @@ export const metadata: Metadata = {
 };
 
 export default function CartaNatalPage() {
-  return <CartaNatalPageClient />;
+  const guia = getGuiaPublicada("carta-natal");
+  return (
+    <CartaNatalPageClient
+      guia={guia ? { href: `/guias/${guia.slug}`, title: guia.title } : null}
+    />
+  );
 }
