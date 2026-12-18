@@ -1,41 +1,74 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import { suggestEmail } from "@/lib/email-typo";
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("");
-  const [optin, setOptin] = useState(false);
-  const [sending, setSending] = useState(false);
-  const [sent, setSent] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [email, setEmail]       = useState("");
+  const [optin, setOptin]       = useState(false);
+  const [sending, setSending]   = useState(false);
+  const [sent, setSent]         = useState(false);
+  const [error, setError]       = useState<string | null>(null);
+  const [typoSuggestion, setTypoSuggestion] = useState<string | null>(null);
+  const [resending, setResending] = useState(false);
+  const [cooldownSec, setCooldownSec] = useState(0);
+
+  // Countdown tick — each change triggers a fresh 1-second timeout
+  useEffect(() => {
+    if (cooldownSec <= 0) return;
+    const t = setTimeout(() => setCooldownSec((s) => s - 1), 1000);
+    return () => clearTimeout(t);
+  }, [cooldownSec]);
+
+  function startCooldown() {
+    setCooldownSec(60);
+  }
+
+  async function sendOtp(to: string) {
+    const supabase = createClient();
+    const { error: sbError } = await supabase.auth.signInWithOtp({
+      email: to,
+      options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+    });
+    if (sbError) throw new Error(sbError.message);
+    try { localStorage.setItem("astrolife:pending-optin", String(optin)); } catch { /* noop */ }
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!email.trim()) return;
-
     setSending(true);
     setError(null);
-
-    const supabase = createClient();
-    const { error: sbError } = await supabase.auth.signInWithOtp({
-      email: email.trim(),
-      options: {
-        emailRedirectTo: `${window.location.origin}/auth/callback`,
-      },
-    });
-
-    if (sbError) {
-      console.error("OTP error:", sbError.message, sbError.status);
-      setError(`Error: ${sbError.message}`);
-    } else {
-      try {
-        localStorage.setItem("astrolife:pending-optin", String(optin));
-      } catch { /* ignorar si localStorage no disponible */ }
+    try {
+      await sendOtp(email.trim());
       setSent(true);
+      startCooldown();
+    } catch (err) {
+      setError(`Error: ${err instanceof Error ? err.message : "desconocido"}`);
+    } finally {
+      setSending(false);
     }
-    setSending(false);
+  }
+
+  async function handleResend() {
+    setResending(true);
+    try {
+      await sendOtp(email.trim());
+      startCooldown();
+    } catch { /* silent — user can try again */ }
+    finally { setResending(false); }
+  }
+
+  function handleEmailBlur() {
+    setTypoSuggestion(email.trim() ? suggestEmail(email.trim()) : null);
+  }
+
+  function applyTypoSuggestion() {
+    if (!typoSuggestion) return;
+    setEmail(typoSuggestion);
+    setTypoSuggestion(null);
   }
 
   return (
@@ -58,14 +91,33 @@ export default function LoginPage() {
         {sent ? (
           <div className="text-center">
             <p className="mb-2 text-3xl">📬</p>
-            <h2 className="font-display mb-2 text-xl font-bold text-ink">
+            <h2 className="font-display mb-3 text-xl font-bold text-ink">
               Revisa tu email
             </h2>
-            <p className="text-sm leading-relaxed text-ink-muted">
-              Te enviamos un enlace de acceso a{" "}
-              <span className="text-ink">{email}</span>. Haz clic en él para
-              entrar.
+            <p className="mb-6 text-sm leading-relaxed text-ink-muted">
+              Te enviamos un enlace a{" "}
+              <span className="text-ink">{email}</span>. Revisa tu bandeja de
+              entrada y también spam o promociones. Puede tardar un minuto.
             </p>
+
+            <button
+              onClick={handleResend}
+              disabled={resending || cooldownSec > 0}
+              className="mb-3 w-full rounded-full border border-line py-3 text-[14px] font-semibold text-ink transition-opacity hover:opacity-80 disabled:opacity-40"
+            >
+              {resending
+                ? "Enviando…"
+                : cooldownSec > 0
+                ? `Reenviar enlace (${cooldownSec}s)`
+                : "Reenviar enlace"}
+            </button>
+
+            <button
+              onClick={() => { setSent(false); setEmail(""); setCooldownSec(0); }}
+              className="text-[13px] text-ink-muted hover:text-ink"
+            >
+              Cambiar correo
+            </button>
           </div>
         ) : (
           <>
@@ -77,14 +129,29 @@ export default function LoginPage() {
             </p>
 
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="tu@email.com"
-                className="w-full rounded-[10px] border border-line bg-bg px-4 py-3 text-sm text-ink outline-none transition-colors placeholder:text-ink-muted focus:border-gold"
-              />
+              <div className="flex flex-col gap-1.5">
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => { setEmail(e.target.value); setTypoSuggestion(null); }}
+                  onBlur={handleEmailBlur}
+                  placeholder="tu@email.com"
+                  className="w-full rounded-[10px] border border-line bg-bg px-4 py-3 text-sm text-ink outline-none transition-colors placeholder:text-ink-muted focus:border-gold"
+                />
+                {typoSuggestion && (
+                  <div className="flex items-center gap-2 text-[12px] text-ink-muted">
+                    <span>¿Quisiste decir <span className="text-ink">{typoSuggestion}</span>?</span>
+                    <button
+                      type="button"
+                      onClick={applyTypoSuggestion}
+                      className="rounded-full border border-gold px-2 py-0.5 text-[11px] font-semibold text-gold hover:bg-gold/10"
+                    >
+                      Sí, corregir
+                    </button>
+                  </div>
+                )}
+              </div>
 
               {error && (
                 <p className="text-[12px] text-red-400">{error}</p>
