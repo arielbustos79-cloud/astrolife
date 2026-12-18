@@ -3,9 +3,9 @@ title: "Carta natal: qué es y cómo leerla"
 description: "Qué es una carta natal, qué datos necesitas y cómo leerla paso a paso: planetas, signos, casas y aspectos, explicados de forma simple."
 author: "Ariel Bustos"
 slug: carta-natal
-publishedAt: 2026-12-17
-updatedAt: 2026-12-17
-draft: true
+publishedAt: 2026-12-18
+updatedAt: 2026-12-18
+draft: false
 ---
 
 # Carta natal: qué es y cómo leerla
