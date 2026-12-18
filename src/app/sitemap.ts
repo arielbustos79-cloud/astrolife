@@ -53,6 +53,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
     })),
     {
+      url: `${SITE}/sobre`,
+      lastModified: "2026-12-18",
+      changeFrequency: "yearly" as const,
+      priority: 0.4,
+    },
+    {
       url: `${SITE}/terminos`,
       lastModified: "2026-10-01",
       changeFrequency: "yearly" as const,

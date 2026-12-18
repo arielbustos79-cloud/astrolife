@@ -7,6 +7,7 @@ export type GuiaMeta = {
   slug: string;
   title: string;
   description: string;
+  author: string;
   publishedAt: string;
   updatedAt: string;
   draft: boolean;
@@ -62,6 +63,7 @@ function toMeta(data: Record<string, string>, file: string): GuiaMeta {
     slug,
     title: need("title"),
     description: need("description"),
+    author: need("author"),
     publishedAt,
     updatedAt,
     draft: data.draft === "true",
@@ -87,6 +89,7 @@ export function getGuiasPublicadas(): GuiaMeta[] {
       slug: g.slug,
       title: g.title,
       description: g.description,
+      author: g.author,
       publishedAt: g.publishedAt,
       updatedAt: g.updatedAt,
       draft: g.draft,

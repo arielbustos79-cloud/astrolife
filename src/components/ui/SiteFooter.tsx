@@ -14,6 +14,8 @@ export function SiteFooter() {
             <span>·</span>
           </>
         )}
+        <Link href="/sobre" className="px-2 hover:text-ink">Sobre</Link>
+        <span>·</span>
         <Link href="/terminos" className="px-2 hover:text-ink">Términos</Link>
         <span>·</span>
         <Link href="/privacidad" className="px-2 hover:text-ink">Privacidad</Link>

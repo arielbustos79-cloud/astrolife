@@ -297,6 +297,10 @@ export default async function HoroscopoSignoPage({
               <span>·</span>
             </>
           )}
+          <Link href="/sobre" className="px-2 hover:underline">
+            Sobre
+          </Link>
+          <span>·</span>
           <Link href="/terminos" className="px-2 hover:underline">
             Términos
           </Link>

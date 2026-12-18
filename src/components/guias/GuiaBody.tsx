@@ -19,8 +19,10 @@ function renderInline(inlines: Inline[]): ReactNode[] {
         );
       case "link": {
         const cls = "text-gold underline underline-offset-2 hover:opacity-80";
-        return node.href.startsWith("/") ? (
-          <Link key={i} href={node.href} className={cls}>{renderInline(node.c)}</Link>
+        const own = /^https:\/\/astrolife\.cl(\/.*)?$/.exec(node.href);
+        const internal = own ? (own[1] ?? "/") : node.href.startsWith("/") ? node.href : null;
+        return internal ? (
+          <Link key={i} href={internal} className={cls}>{renderInline(node.c)}</Link>
         ) : (
           <a key={i} href={node.href} className={cls} rel="noopener noreferrer">{renderInline(node.c)}</a>
         );

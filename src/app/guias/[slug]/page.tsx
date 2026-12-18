@@ -28,6 +28,7 @@ export async function generateMetadata({
   return {
     title: `${guia.title} | AstroLife`,
     description: guia.description,
+    authors: [{ name: guia.author }],
     alternates: { canonical: url },
     openGraph: {
       title: guia.title,
@@ -64,7 +65,7 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
     dateModified: guia.updatedAt,
     inLanguage: "es",
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
-    author: { "@type": "Organization", name: "AstroLife", url: SITE },
+    author: { "@type": "Person", name: guia.author },
     publisher: {
       "@type": "Organization",
       name: "AstroLife",
@@ -92,9 +93,8 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
             <h1 className="font-display mb-3 text-[2rem] font-bold leading-[1.15] text-ink">
               {guia.title}
             </h1>
-            <p className="mb-3 text-[15px] leading-relaxed text-ink-muted">{guia.description}</p>
-            <p className="text-[12px] text-ink-muted">
-              Publicado el{" "}
+            <p className="mb-4 text-[13px] text-ink-muted">
+              Por {guia.author} ·{" "}
               <time dateTime={guia.publishedAt}>{formatFechaGuia(guia.publishedAt)}</time>
               {guia.updatedAt !== guia.publishedAt && (
                 <>
@@ -103,6 +103,7 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
                 </>
               )}
             </p>
+            <p className="text-[15px] leading-relaxed text-ink-muted">{guia.description}</p>
           </header>
 
           <GuiaBody blocks={blocks} />
