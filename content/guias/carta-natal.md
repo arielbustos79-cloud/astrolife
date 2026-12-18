@@ -120,8 +120,3 @@ No. El horóscopo diario suele basarse solo en tu signo solar y es general. La c
 ### ¿Se usa el zodiaco tropical o el sideral?
 
 La astrología occidental usa el zodiaco tropical, que parte del equinoccio de marzo. La astrología védica usa el sideral, y por eso los signos pueden diferir entre ambas.
-
-## Calcula tu carta natal en AstroLife
-
-En AstroLife puedes calcular tu carta natal gratis con tu fecha, hora y lugar de nacimiento, verla en una rueda natal y pedirle a Astrid, nuestra guía de inteligencia artificial, que te ayude a interpretarla. [Calcular mi carta natal](https://astrolife.cl/carta-natal)
-
