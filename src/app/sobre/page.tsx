@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 };
 
 const TEXTO = `
-AstroLife es una plataforma de astrología occidental en español, pensada para quienes quieren entender su carta natal sin tecnicismos. Su lema es "Una guía entre tanto caos".
+AstroLife es una plataforma de astrología occidental en español, pensada para quienes quieren entender su carta natal sin tecnicismos. Su lema es "Una guía entre nosotros".
 
 ## Quién está detrás
 
