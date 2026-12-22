@@ -13,6 +13,7 @@
     "@resvg/resvg-js": "^2.6.2",
     "@supabase/ssr": "^0.12.5",
     "@supabase/supabase-js": "^2.112.4",
+    "@vercel/analytics": "^2.0.1",
     "@vercel/og": "^1.0.3",
     "astronomia": "^4.2.0",
     "html2canvas": "^1.4.1",
