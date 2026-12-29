@@ -15,6 +15,7 @@ export const getTransitosGenerales = unstable_cache(
       }))
     );
   },
-  ["transitos-generales"],
+  // La caché persiste entre despliegues: cambiar esta clave si cambia el cálculo.
+  ["transitos-generales", "geocentricos"],
   { revalidate: 86400, tags: ["transitos-generales"] }
 );

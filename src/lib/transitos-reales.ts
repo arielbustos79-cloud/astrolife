@@ -1,10 +1,6 @@
 // Server-only — importar solo desde Server Components o Route Handlers
 
-import * as solar from "astronomia/solar";
-import { Planet } from "astronomia/planetposition";
-import data from "astronomia/data";
-import { CalendarGregorianToJD } from "astronomia/julian";
-import { J2000Century } from "astronomia/base";
+import { calcularCieloActual } from "@/lib/astro/ephemeris";
 
 const SIGNOS = [
   "Aries", "Tauro", "Géminis", "Cáncer", "Leo", "Virgo",
@@ -138,44 +134,9 @@ export function calcularTransitosPersonales(
   return resultado.sort((a, b) => (a.intensidad === "alta" ? -1 : 1));
 }
 
+/** Posiciones geocéntricas (vistas desde la Tierra), sin la Luna. */
 export function calcularTransitos(fecha: Date = new Date()): TransitoReal[] {
-  const jd = CalendarGregorianToJD(
-    fecha.getUTCFullYear(),
-    fecha.getUTCMonth() + 1,
-    fecha.getUTCDate()
-  );
-  const T = J2000Century(jd);
-
-  const transitos: TransitoReal[] = [];
-
-  // Sol — usa T (siglos desde J2000)
-  try {
-    const lonRad = solar.apparentLongitude(T);
-    transitos.push(makeTransito("Sol", lonRad * 180 / Math.PI));
-  } catch (e) {
-    console.error("Error calculando Sol:", e);
-  }
-
-  // Planetas — usan JD directamente
-  const planetasConfig: Array<{ nombre: string; vsop: unknown }> = [
-    { nombre: "Mercurio", vsop: data.mercury },
-    { nombre: "Venus",    vsop: data.venus },
-    { nombre: "Marte",    vsop: data.mars },
-    { nombre: "Júpiter",  vsop: data.jupiter },
-    { nombre: "Saturno",  vsop: data.saturn },
-    { nombre: "Urano",    vsop: data.uranus },
-    { nombre: "Neptuno",  vsop: data.neptune },
-  ];
-
-  for (const { nombre, vsop } of planetasConfig) {
-    try {
-      const planet = new Planet(vsop);
-      const pos = planet.position(jd);
-      transitos.push(makeTransito(nombre, pos.lon * 180 / Math.PI));
-    } catch (e) {
-      console.error(`Error calculando ${nombre}:`, e);
-    }
-  }
-
-  return transitos;
+  return calcularCieloActual(fecha)
+    .filter(({ nombre }) => nombre !== "Luna")
+    .map(({ nombre, punto }) => makeTransito(nombre, punto.longitude));
 }
