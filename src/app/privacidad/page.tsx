@@ -10,7 +10,7 @@ export default function PrivacidadPage() {
         className="mx-auto px-4 py-10"
         style={{ maxWidth: "680px", fontSize: "15px", lineHeight: "1.7" }}
       >
-        <p className="mb-1 text-[13px]" style={{ color: "#888880" }}>Última actualización: Septiembre 2026</p>
+        <p className="mb-1 text-[13px]" style={{ color: "#888880" }}>Última actualización: Diciembre 2026</p>
         <h1 className="font-display mb-8 text-[2rem] font-bold" style={{ color: "#F0EDE8" }}>
           Política de privacidad
         </h1>
@@ -40,6 +40,7 @@ export default function PrivacidadPage() {
           <ul className="list-disc space-y-1 pl-5">
             <li>Conversaciones con Astrid (mensajes enviados y recibidos)</li>
             <li>Signo zodiacal seleccionado</li>
+            <li>Sueños que usted escribe para interpretarlos, y un código irreversible derivado de su dirección IP para aplicar el límite diario (no guardamos la IP; el código se borra pasados 30 días)</li>
             <li>Cookies de sesión necesarias para el funcionamiento del servicio</li>
           </ul>
         </Section>
@@ -65,7 +66,7 @@ export default function PrivacidadPage() {
 
           <div className="space-y-4">
             <ThirdParty name="Anthropic (Estados Unidos)">
-              Los mensajes que usted envía a Astrid son procesados por la API de Claude de Anthropic para generar respuestas. Anthropic puede procesar estos datos según su propia política de privacidad disponible en anthropic.com.
+              Los mensajes y sueños que usted envía a Astrid son procesados por la API de Claude de Anthropic para generar respuestas. Anthropic puede procesar estos datos según su propia política de privacidad disponible en anthropic.com.
             </ThirdParty>
             <ThirdParty name="Google (Estados Unidos)">
               A través de Google AdSense, Google puede recopilar datos de comportamiento para mostrar publicidad personalizada. Puede gestionar sus preferencias en adssettings.google.com.

@@ -30,6 +30,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "daily",
       priority: 0.8,
     },
+    {
+      url: `${SITE}/suenos`,
+      lastModified: "2026-12-29",
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    },
     ...ZODIAC_SIGNS.map((s) => ({
       url: `${SITE}/horoscopo/${s.id}`,
       lastModified: today,

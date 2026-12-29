@@ -17,6 +17,7 @@ export function ChatBubble({ message }: { message: ChatBubbleMessage }) {
       {!isUser && <AstridAvatar />}
       <div className={`flex flex-col ${isUser ? "items-end" : ""}`}>
         <div
+          data-burbuja={isUser ? "usuario" : "astrid"}
           className={`max-w-[72vw] whitespace-pre-wrap rounded-[18px] px-3.5 py-3 text-sm leading-[1.55] sm:max-w-xs ${
             isUser
               ? "rounded-br-[4px] bg-violet text-white"

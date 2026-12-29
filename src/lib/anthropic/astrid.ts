@@ -1,3 +1,7 @@
+import { SUENOS_KNOWLEDGE } from "./suenos";
+
+export type AstridModo = "suenos";
+
 function capitalize(s: string) {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
@@ -19,7 +23,7 @@ function getSignoSolarActual(fecha: Date): string {
   return "Piscis";
 }
 
-export function buildSystemPrompt(): string {
+export function buildSystemPrompt(modo?: AstridModo): string {
   const now = new Date();
   const fechaHoy = capitalize(
     now.toLocaleDateString("es-CL", {
@@ -39,7 +43,7 @@ export function buildSystemPrompt(): string {
 
   return `Hoy es ${fechaHoy}, ${horaHoy} hora de Chile. Temporada astrológica actual: Sol en ${signoActual}. Usa esta fecha para contextualizar tus respuestas astrológicas — tránsitos activos, fase lunar, temporada actual y cualquier referencia temporal.
 
-${ASTRID_SYSTEM_PROMPT}`;
+${ASTRID_SYSTEM_PROMPT}${modo === "suenos" ? `\n\n${SUENOS_KNOWLEDGE}` : ""}`;
 }
 
 const ASTRID_SYSTEM_PROMPT = `Eres Astrid, guía astrológica personal de AstroLife.cl.
@@ -104,6 +108,9 @@ CONTADOR INTERNO: Lleva un conteo mental de mensajes. Cada 3 mensajes sin carta 
 
 export const ASTRID_WELCOME_MESSAGE_NO_CHART =
   "¡Hola! Soy Astrid ✨ Para darte una guía más personal, me ayudaría conocer tu carta natal. ¿Quieres cargarla?";
+
+export const ASTRID_WELCOME_MESSAGE_SUENOS =
+  "Cuéntame tu sueño 🌙 Lo que recuerdes está bien, aunque venga en pedazos. Y si puedes, dime cómo te sentiste al despertar.";
 
 export function welcomeFirstTime(name?: string | null) {
   const hi = name ? `¡Hola ${name}!` : "¡Hola!";

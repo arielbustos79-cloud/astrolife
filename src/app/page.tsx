@@ -52,6 +52,12 @@ const FEATURES = [
     href: "/astrid",
   },
   {
+    icon: "🌙",
+    title: "Interpreta tu sueño",
+    description: "Una lectura simbólica de lo que soñaste, junto a Astrid.",
+    href: "/suenos",
+  },
+  {
     icon: "🪐",
     title: "Tránsitos planetarios",
     description: "Qué planetas te afectan este mes, personalizados según tu carta natal.",

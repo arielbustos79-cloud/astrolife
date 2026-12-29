@@ -3,6 +3,9 @@ import earthData from "astronomia/data/vsop87Bearth";
 import venusData from "astronomia/data/vsop87Bvenus";
 import marsData from "astronomia/data/vsop87Bmars";
 import saturnData from "astronomia/data/vsop87Bsaturn";
+import mercuryData from "astronomia/data/vsop87Bmercury";
+import jupiterData from "astronomia/data/vsop87Bjupiter";
+import neptuneData from "astronomia/data/vsop87Bneptune";
 import { ZODIAC_SIGNS, type ZodiacSign } from "@/lib/zodiac";
 
 // Real astronomical calculations (Meeus algorithms via the `astronomia`
@@ -150,6 +153,27 @@ export function calculateNatalChart(input: BirthInput): NatalChart {
     ascendant,
     midheaven,
   };
+}
+
+/** Geocentric apparent longitudes of the sky at `date` (for current transits). */
+export function calcularCieloActual(date: Date): Array<{ nombre: string; punto: ChartPoint }> {
+  const jde = julian.DateToJDE(date);
+  const [nutationLon] = nutation.nutation(jde);
+  const nut = base.toDeg(nutationLon);
+  const earthPlanet = new planetposition.Planet(earthData);
+  const geo = (series: unknown) => geocentricLongitudeFromHeliocentric(series, jde) + nut;
+
+  const longitudes: Array<[string, number]> = [
+    ["Sol", base.toDeg(solar.apparentVSOP87(earthPlanet, jde).lon)],
+    ["Luna", base.toDeg(moonposition.position(jde).lon + nutationLon)],
+    ["Mercurio", geo(mercuryData)],
+    ["Venus", geo(venusData)],
+    ["Marte", geo(marsData)],
+    ["Júpiter", geo(jupiterData)],
+    ["Saturno", geo(saturnData)],
+    ["Neptuno", geo(neptuneData)],
+  ];
+  return longitudes.map(([nombre, lon]) => ({ nombre, punto: toChartPoint(lon) }));
 }
 
 /** Plain-text summary of a natal chart, meant to be fed to Astrid as

@@ -1,6 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { CieloNocturno } from "@/components/suenos/CieloNocturno";
+import { TRASPASO_KEY, type TraspasoSueno } from "@/lib/suenos/constantes";
 import { ChatBubble, TypingBubble, type ChatBubbleMessage } from "@/components/astrid/ChatBubble";
 import { NavHeader } from "@/components/ui/NavHeader";
 import { ChatInput } from "@/components/astrid/ChatInput";
@@ -8,6 +11,7 @@ import {
   welcomeFirstTime,
   welcomeReturning,
   ASTRID_WELCOME_MESSAGE_NO_CHART,
+  ASTRID_WELCOME_MESSAGE_SUENOS,
   type AstridChatMessage,
 } from "@/lib/anthropic/astrid";
 import { getNatalChart } from "@/lib/astro/actions";
@@ -15,6 +19,18 @@ import type { NatalChart } from "@/lib/astro/ephemeris";
 import { BIRTH_DATA_STORAGE_KEY } from "@/lib/astro/storage";
 import type { BirthFormData } from "@/components/carta/BirthDataForm";
 import { createClient } from "@/lib/supabase/client";
+
+function leerTraspaso(): TraspasoSueno | null {
+  try {
+    const crudo = window.sessionStorage.getItem(TRASPASO_KEY);
+    if (!crudo) return null;
+    window.sessionStorage.removeItem(TRASPASO_KEY);
+    const dato = JSON.parse(crudo) as Partial<TraspasoSueno>;
+    return dato.sueno && dato.lectura ? { sueno: dato.sueno, lectura: dato.lectura } : null;
+  } catch {
+    return null;
+  }
+}
 
 function nowLabel() {
   return new Date().toLocaleTimeString("es-CL", {
@@ -36,6 +52,23 @@ function newId() {
 }
 
 export default function AstridPage() {
+  return (
+    <Suspense fallback={<div className="h-svh bg-chat-bg" />}>
+      <AstridSegunModo />
+    </Suspense>
+  );
+}
+
+function AstridSegunModo() {
+  const modoSuenos = useSearchParams().get("modo") === "suenos";
+  // key: al cambiar de modo el chat parte de cero
+  return <AstridChat key={modoSuenos ? "suenos" : "normal"} modoSuenos={modoSuenos} />;
+}
+
+function AstridChat({ modoSuenos }: { modoSuenos: boolean }) {
+  const router = useRouter();
+  const iniciado = useRef(false);
+  const cartaPendiente = useRef<Promise<NatalChart | null> | null>(null);
   const [messages, setMessages] = useState<ChatBubbleMessage[]>([]);
   const [initialized, setInitialized] = useState(false);
   const [sending, setSending] = useState(false);
@@ -47,6 +80,9 @@ export default function AstridPage() {
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    // En desarrollo React ejecuta el efecto dos veces; el traspaso del sueño se lee una sola.
+    if (iniciado.current) return;
+    iniciado.current = true;
     const t = nowLabel();
     setChatStartedAt(t);
 
@@ -85,6 +121,40 @@ export default function AstridPage() {
           };
           window.localStorage.setItem(BIRTH_DATA_STORAGE_KEY, JSON.stringify(parsedData));
         }
+      }
+
+      // Modo sueños: conversación propia, con el sueño traído desde /suenos si lo hay.
+      if (modoSuenos) {
+        if (parsedData) {
+          setBirthData(parsedData);
+          cartaPendiente.current = getNatalChart(parsedData).catch(() => null);
+          void cartaPendiente.current.then(setNatalChart);
+        }
+
+        const traspaso = leerTraspaso();
+        if (traspaso) {
+          setMessages([
+            { id: newId(), role: "user", text: traspaso.sueno, time: t },
+            { id: newId(), role: "astrid", text: traspaso.lectura, time: t },
+          ]);
+          if (session) {
+            const base = { user_id: session.user.id };
+            void supabase.from("chat_astrid").insert([
+              { ...base, role: "user", content: traspaso.sueno },
+              { ...base, role: "assistant", content: traspaso.lectura },
+            ]).then(() => {});
+          }
+        } else {
+          setMessages([{
+            id: newId(),
+            role: "astrid",
+            text: ASTRID_WELCOME_MESSAGE_SUENOS,
+            time: t,
+            cta: parsedData ? undefined : { label: "Calcular mi carta natal", href: "/carta-natal" },
+          }]);
+        }
+        setInitialized(true);
+        return;
       }
 
       // 2. No birth data → no-chart welcome
@@ -139,6 +209,7 @@ export default function AstridPage() {
     };
 
     void init().then(() => {
+      if (modoSuenos) return;
       try {
         const pending = localStorage.getItem("astrolife:mensaje-pendiente");
         if (pending) {
@@ -186,18 +257,31 @@ export default function AstridPage() {
     const astridMessageId = newId();
 
     try {
+      // En modo sueños se espera la carta para no interpretar sin ella.
+      const carta = modoSuenos ? await cartaPendiente.current : natalChart;
       const res = await fetch("/api/astrid", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           messages: history,
-          natalChart: natalChart ?? undefined,
+          modo: modoSuenos ? "suenos" : undefined,
+          natalChart: carta ?? undefined,
           birthData: birthData ?? undefined,
         }),
       });
 
       if (!res.ok || !res.body) {
         const data = await res.json().catch(() => null);
+        if (res.status === 429 && data?.error) {
+          setMessages((prev) => [...prev, {
+            id: astridMessageId,
+            role: "astrid",
+            text: data.error as string,
+            time: nowLabel(),
+            cta: data.motivo === "limite" && data.sinSesion ? { label: "Iniciar sesión", href: "/login" } : undefined,
+          }]);
+          return;
+        }
         throw new Error(data?.error ?? "No se pudo conectar con Astrid.");
       }
 
@@ -241,7 +325,8 @@ export default function AstridPage() {
   }
 
   return (
-    <div className="flex h-svh flex-col bg-chat-bg text-chat-ink">
+    <div className={`flex h-svh flex-col bg-chat-bg text-chat-ink ${modoSuenos ? "modo-suenos" : ""}`}>
+      {modoSuenos && <CieloNocturno />}
       <NavHeader
         variant="dark"
         centerContent={
@@ -254,6 +339,19 @@ export default function AstridPage() {
           </>
         }
       />
+
+      {modoSuenos && (
+        <div className="flex flex-shrink-0 items-center justify-between gap-2 border-b border-line bg-bg px-4 py-2">
+          <p className="text-[12px] font-semibold text-gold">🌙 Modo sueños</p>
+          <button
+            type="button"
+            onClick={() => router.replace("/astrid")}
+            className="rounded-full border border-line px-3 py-1 text-[11px] text-ink-muted hover:text-ink"
+          >
+            Volver al chat normal
+          </button>
+        </div>
+      )}
 
       {natalChart && (
         <p className="flex-shrink-0 bg-bg pb-2.5 text-center text-[11px] text-gold">

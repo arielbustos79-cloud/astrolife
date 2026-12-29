@@ -4,16 +4,21 @@ import {
   buildSystemPrompt,
   type AstridChatMessage,
 } from "@/lib/anthropic/astrid";
+import { SUENO_MAX, SUENOS_MAX_TOKENS } from "@/lib/suenos/constantes";
+import { contextoSuenos } from "@/lib/suenos/contexto";
+import { consumirCupo } from "@/lib/suenos/limite";
 
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
   const body = (await request.json()) as {
     messages?: AstridChatMessage[];
+    modo?: string;
     natalChart?: unknown;
     birthData?: { name?: string; date?: string; time?: string; utcOffsetHours?: number; latitude?: number; longitude?: number };
   };
   const messages = body.messages ?? [];
+  const modoSuenos = body.modo === "suenos";
 
   if (messages.length === 0) {
     return Response.json({ error: "Falta el mensaje." }, { status: 400 });
@@ -26,17 +31,27 @@ export async function POST(request: Request) {
     );
   }
 
-  // DEBUG: verify system prompt and context are correct
-  const systemPrompt = buildSystemPrompt();
-  console.log("[astrid/route] system prompt (first 200 chars):", systemPrompt.slice(0, 200));
-  console.log("[astrid/route] birthData received:", JSON.stringify(body.birthData ?? null));
-  console.log("[astrid/route] natalChart received:", body.natalChart ? "yes (keys: " + Object.keys(body.natalChart as object).join(", ") + ")" : "none");
+  // Modo sueños: mismo límite diario que /suenos, e historial acotado para controlar el costo.
+  let conversacion = messages;
+  if (modoSuenos) {
+    const ultimo = messages[messages.length - 1];
+    if (ultimo.role !== "user" || typeof ultimo.content !== "string" || ultimo.content.length > SUENO_MAX + 600) {
+      return Response.json({ error: `El mensaje es muy largo (máximo ${SUENO_MAX} caracteres).` }, { status: 400 });
+    }
+    const rechazo = await consumirCupo(request);
+    if (rechazo) return Response.json(rechazo.body, { status: rechazo.status });
+    conversacion = messages.slice(-10).map((m) => ({ role: m.role, content: String(m.content).slice(0, 4000) }));
+  }
+
+  const systemPrompt = buildSystemPrompt(modoSuenos ? "suenos" : undefined);
 
   // Build context message with name + birth details + planetary positions.
   // Injected as a user/assistant exchange so Astrid has structured data
   // (exact degrees, houses, user's name) to reason about specific aspects.
   let contextMessage: string | null = null;
-  if (body.natalChart || body.birthData) {
+  if (modoSuenos) {
+    contextMessage = contextoSuenos(body.natalChart, body.birthData?.name);
+  } else if (body.natalChart || body.birthData) {
     const bd = body.birthData ?? {};
     const nombre = bd.name?.trim() || "no proporcionado";
     const lines = [
@@ -49,15 +64,13 @@ export async function POST(request: Request) {
     contextMessage = `Mis datos:\n${lines.join("\n")}`;
   }
 
-  console.log("[astrid/route] contextMessage:", contextMessage?.slice(0, 300) ?? "none");
-
   const messagesWithContext: AstridChatMessage[] = contextMessage
     ? [
         { role: "user", content: contextMessage },
         { role: "assistant", content: "Entendido, tengo tus datos. ¿En qué te puedo ayudar hoy? ✨" },
-        ...messages,
+        ...conversacion,
       ]
-    : messages;
+    : conversacion;
 
   const client = new Anthropic();
   const encoder = new TextEncoder();
@@ -67,7 +80,7 @@ export async function POST(request: Request) {
       try {
         const claudeStream = client.messages.stream({
           model: ASTRID_MODEL,
-          max_tokens: 1024,
+          max_tokens: modoSuenos ? SUENOS_MAX_TOKENS : 1024,
           system: systemPrompt,
           messages: messagesWithContext,
         });

@@ -53,3 +53,39 @@ body {
   color: var(--text);
   font-family: var(--font-ui);
 }
+
+/* Modo sueños (/suenos y /astrid?modo=suenos). Solo aplica bajo .modo-suenos. */
+.modo-suenos {
+  position: relative;
+  isolation: isolate;
+  color: var(--text);
+  background: linear-gradient(
+    180deg,
+    var(--bg) 0%,
+    color-mix(in srgb, var(--violet) 18%, var(--bg)) 55%,
+    color-mix(in srgb, var(--violet) 36%, var(--bg)) 100%
+  );
+}
+
+.modo-suenos .voz-sueno,
+.modo-suenos [data-burbuja="astrid"] {
+  font-family: var(--font-playfair), Georgia, serif;
+  font-style: italic;
+}
+
+.modo-suenos [data-burbuja="astrid"] {
+  background: var(--surface);
+  color: var(--text);
+  font-size: 15px;
+}
+
+.modo-suenos [data-barra-chat] {
+  background: var(--bg);
+  border-color: var(--border);
+}
+
+.modo-suenos [data-barra-chat] input {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text);
+}

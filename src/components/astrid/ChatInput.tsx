@@ -72,7 +72,7 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
   }
 
   return (
-    <div className="flex items-center gap-2.5 border-t border-[#E8E0F0] bg-chat-bg px-4 pb-7 pt-3">
+    <div data-barra-chat className="flex items-center gap-2.5 border-t border-[#E8E0F0] bg-chat-bg px-4 pb-7 pt-3">
       {hasMic && (
         <button
           type="button"
