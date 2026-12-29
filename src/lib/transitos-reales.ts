@@ -97,7 +97,7 @@ function transitoALongitud(transito: TransitoReal): number {
 }
 
 function diferenciaAngular(lon1: number, lon2: number): number {
-  return Math.abs(((lon1 - lon2 + 180) % 360) - 180);
+  return Math.abs(((lon1 - lon2 + 540) % 360) - 180);
 }
 
 function detectarAspecto(diff: number) {

@@ -18,7 +18,7 @@ registerHooks({
   },
 });
 
-const { calcularTransitos } = await import("@/lib/transitos-reales");
+const { calcularTransitos, calcularTransitosPersonales } = await import("@/lib/transitos-reales");
 
 const SIGNOS = [
   "Aries", "Tauro", "Géminis", "Cáncer", "Leo", "Virgo",
@@ -44,3 +44,25 @@ for (const [instante, longitudes] of Object.entries(HORIZONS)) {
     assert.deepEqual(obtenido, esperado);
   });
 }
+
+test("los aspectos se detectan al cruzar 0° Aries, en ambos sentidos", () => {
+  // Tránsito en `signo grado`, punto natal en `natal`; separación esperada.
+  const casos = [
+    { signo: "Aries", grado: 1, natal: 359, aspecto: "Conjunción" }, // 2°
+    { signo: "Piscis", grado: 29, natal: 1, aspecto: "Conjunción" }, // 2°
+    { signo: "Aries", grado: 10, natal: 310, aspecto: "Sextil" }, // 60°
+    { signo: "Aries", grado: 10, natal: 280, aspecto: "Cuadratura" }, // 90°
+    { signo: "Aries", grado: 10, natal: 250, aspecto: "Trígono" }, // 120°
+  ];
+  for (const { signo, grado, natal, aspecto } of casos) {
+    const resultado = calcularTransitosPersonales(
+      [{ planeta: "Sol", signo, grado }],
+      { sun: { longitude: natal } },
+    );
+    assert.deepEqual(
+      resultado.map((r) => r.aspecto),
+      [aspecto],
+      `${signo} ${grado}° contra ${natal}°`,
+    );
+  }
+});
