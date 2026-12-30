@@ -139,6 +139,14 @@ export function UserMenu({ isLight }: { isLight: boolean }) {
                 ✨ Hablar con Astrid
               </Link>
               <Link
+                href="/suenos"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-2 px-4 py-3 text-[14px] transition-colors hover:bg-white/5"
+                style={{ color: "#F0EDE8" }}
+              >
+                🌙 Interpretar un sueño
+              </Link>
+              <Link
                 href="/carta-natal"
                 onClick={() => setOpen(false)}
                 className="flex items-center gap-2 px-4 py-3 text-[14px] transition-colors hover:bg-white/5"
@@ -170,6 +178,15 @@ export function UserMenu({ isLight }: { isLight: boolean }) {
               </button>
             </>
           ) : (
+            <>
+              <Link
+                href="/suenos"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-2 px-4 py-3 text-[14px] transition-colors hover:bg-white/5"
+                style={{ color: "#F0EDE8" }}
+              >
+                🌙 Interpretar un sueño
+              </Link>
             <Link
               href="/login"
               onClick={() => setOpen(false)}
@@ -178,6 +195,7 @@ export function UserMenu({ isLight }: { isLight: boolean }) {
             >
               Iniciar sesión <span>→</span>
             </Link>
+            </>
           )}
         </div>
       )}

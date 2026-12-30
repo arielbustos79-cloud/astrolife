@@ -53,3 +53,54 @@ body {
   color: var(--text);
   font-family: var(--font-ui);
 }
+
+/* Color propio de la interpretación de sueños. */
+:root {
+  --suenos: #31aac1;
+}
+
+/* Modo sueños (/suenos y /astrid?modo=suenos). Solo aplica bajo .modo-suenos:
+   aquí el acento violeta pasa a calipso. */
+.modo-suenos {
+  --violet: var(--suenos);
+  --surface: color-mix(in srgb, var(--suenos) 10%, var(--bg));
+  --border: color-mix(in srgb, var(--suenos) 30%, var(--bg));
+  --text-muted: color-mix(in srgb, var(--text) 65%, var(--suenos));
+  position: relative;
+  isolation: isolate;
+  color: var(--text);
+  background: linear-gradient(
+    180deg,
+    var(--bg) 0%,
+    color-mix(in srgb, var(--violet) 14%, var(--bg)) 55%,
+    color-mix(in srgb, var(--violet) 30%, var(--bg)) 100%
+  );
+}
+
+/* Sobre calipso el texto blanco no se lee: va oscuro. */
+.modo-suenos .bg-violet {
+  color: var(--bg);
+}
+
+.modo-suenos .voz-sueno,
+.modo-suenos [data-burbuja="astrid"] {
+  font-family: var(--font-playfair), Georgia, serif;
+  font-style: italic;
+}
+
+.modo-suenos [data-burbuja="astrid"] {
+  background: var(--surface);
+  color: var(--text);
+  font-size: 15px;
+}
+
+.modo-suenos [data-barra-chat] {
+  background: var(--bg);
+  border-color: var(--border);
+}
+
+.modo-suenos [data-barra-chat] input {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text);
+}
