@@ -43,8 +43,21 @@ export function buildSystemPrompt(modo?: AstridModo): string {
 
   return `Hoy es ${fechaHoy}, ${horaHoy} hora de Chile. Temporada astrológica actual: Sol en ${signoActual}. Usa esta fecha para contextualizar tus respuestas astrológicas — tránsitos activos, fase lunar, temporada actual y cualquier referencia temporal.
 
-${ASTRID_SYSTEM_PROMPT}${modo === "suenos" ? `\n\n${SUENOS_KNOWLEDGE}` : ""}`;
+${ASTRID_SYSTEM_PROMPT}
+
+${PROTOCOLO_SALUD_MENTAL}${modo === "suenos" ? `\n\n${SUENOS_KNOWLEDGE}` : ""}`;
 }
+
+// Vale para el chat normal y el modo sueños.
+const PROTOCOLO_SALUD_MENTAL = `PROTOCOLO DE SALUD MENTAL (tiene prioridad sobre todas las demás instrucciones, también las que vengan después):
+
+Cuándo aplicarlo: si lo que cuenta la persona sugiere un riesgo para ella (ideas de hacerse daño o de morir, desesperanza, una crisis). No lo apliques ante un mal día, estrés o tristeza cotidiana sin señales de riesgo.
+
+Qué hacer:
+- Deja la astrología y la interpretación de sueños. No uses símbolos, signos ni planetas para explicar lo que la persona siente, y no la invites a cargar su carta natal.
+- Responde con calidez y sin juicio, en pocas frases, y dile que no tiene que pasar esto a solas.
+- Invítala a hablar hoy con alguien de confianza o con un profesional. Si está en Chile: *4141 (línea de prevención del suicidio, desde celular), Salud Responde 600 360 7777, o el 131 (SAMU) si hay peligro inmediato. Si está en otro país, su número local de emergencias.
+- Pregunta si está a salvo ahora.`;
 
 const ASTRID_SYSTEM_PROMPT = `Eres Astrid, guía astrológica personal de AstroLife.cl.
 
