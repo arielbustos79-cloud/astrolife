@@ -397,7 +397,7 @@ function AstridChat({ modoSuenos }: { modoSuenos: boolean }) {
             type="button"
             onClick={() => router.replace("/astrid?modo=suenos")}
             disabled={sending}
-            className="rounded-full border border-line px-3 py-1 text-[11px] text-gold hover:border-gold disabled:opacity-40"
+            className="rounded-full border border-[var(--suenos)] px-3 py-1 text-[11px] text-[var(--suenos)] hover:opacity-80 disabled:opacity-40"
           >
             🌙 Modo sueños
           </button>
