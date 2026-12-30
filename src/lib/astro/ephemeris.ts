@@ -5,6 +5,7 @@ import marsData from "astronomia/data/vsop87Bmars";
 import saturnData from "astronomia/data/vsop87Bsaturn";
 import mercuryData from "astronomia/data/vsop87Bmercury";
 import jupiterData from "astronomia/data/vsop87Bjupiter";
+import uranusData from "astronomia/data/vsop87Buranus";
 import neptuneData from "astronomia/data/vsop87Bneptune";
 import { ZODIAC_SIGNS, type ZodiacSign } from "@/lib/zodiac";
 
@@ -171,6 +172,7 @@ export function calcularCieloActual(date: Date): Array<{ nombre: string; punto: 
     ["Marte", geo(marsData)],
     ["Júpiter", geo(jupiterData)],
     ["Saturno", geo(saturnData)],
+    ["Urano", geo(uranusData)],
     ["Neptuno", geo(neptuneData)],
   ];
   return longitudes.map(([nombre, lon]) => ({ nombre, punto: toChartPoint(lon) }));
