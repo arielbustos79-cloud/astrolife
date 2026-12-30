@@ -32,6 +32,34 @@ function leerTraspaso(): TraspasoSueno | null {
   }
 }
 
+// La conversación del sueño se conserva mientras la pestaña siga abierta.
+const CHAT_SUENOS_KEY = "astrolife:sueno-chat";
+
+function leerConversacionSuenos(userId: string | null): ChatBubbleMessage[] {
+  try {
+    const crudo = window.sessionStorage.getItem(CHAT_SUENOS_KEY);
+    if (!crudo) return [];
+    const dato = JSON.parse(crudo) as { userId: string | null; messages: ChatBubbleMessage[] };
+    // La de otra cuenta no se muestra (por ejemplo, tras cerrar sesión).
+    if (dato.userId && dato.userId !== userId) {
+      window.sessionStorage.removeItem(CHAT_SUENOS_KEY);
+      return [];
+    }
+    return dato.messages;
+  } catch {
+    return [];
+  }
+}
+
+function guardarConversacionSuenos(userId: string | null, messages: ChatBubbleMessage[]) {
+  try {
+    const completos = messages.filter((m) => m.text !== "").slice(-30);
+    window.sessionStorage.setItem(CHAT_SUENOS_KEY, JSON.stringify({ userId, messages: completos }));
+  } catch {
+    // sin storage la conversación no se conserva
+  }
+}
+
 function nowLabel() {
   return new Date().toLocaleTimeString("es-CL", {
     hour: "2-digit",
@@ -131,8 +159,13 @@ function AstridChat({ modoSuenos }: { modoSuenos: boolean }) {
           void cartaPendiente.current.then(setNatalChart);
         }
 
+        // Un sueño recién traído desde /suenos abre conversación nueva.
         const traspaso = leerTraspaso();
-        if (traspaso) {
+        const anterior = traspaso ? [] : leerConversacionSuenos(session?.user.id ?? null);
+        if (anterior.length > 0) {
+          // ids nuevos para que no choquen con los que se creen ahora
+          setMessages(anterior.map((m) => ({ ...m, id: newId() })));
+        } else if (traspaso) {
           setMessages([
             { id: newId(), role: "user", text: traspaso.sueno, time: t },
             { id: newId(), role: "astrid", text: traspaso.lectura, time: t },
@@ -226,6 +259,10 @@ function AstridChat({ modoSuenos }: { modoSuenos: boolean }) {
     setPendingMessage(null);
     void sendMessage(msg);
   }, [initialized, pendingMessage]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (modoSuenos && initialized) guardarConversacionSuenos(userId, messages);
+  }, [modoSuenos, initialized, messages, userId]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -346,9 +383,23 @@ function AstridChat({ modoSuenos }: { modoSuenos: boolean }) {
           <button
             type="button"
             onClick={() => router.replace("/astrid")}
-            className="rounded-full border border-line px-3 py-1 text-[11px] text-ink-muted hover:text-ink"
+            disabled={sending}
+            className="rounded-full border border-line px-3 py-1 text-[11px] text-ink-muted hover:text-ink disabled:opacity-40"
           >
             Volver al chat normal
+          </button>
+        </div>
+      )}
+
+      {!modoSuenos && (
+        <div className="flex flex-shrink-0 justify-end bg-bg px-4 pb-2">
+          <button
+            type="button"
+            onClick={() => router.replace("/astrid?modo=suenos")}
+            disabled={sending}
+            className="rounded-full border border-line px-3 py-1 text-[11px] text-gold hover:border-gold disabled:opacity-40"
+          >
+            🌙 Modo sueños
           </button>
         </div>
       )}
