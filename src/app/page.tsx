@@ -178,6 +178,37 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* Guías */}
+      {guiaCartaNatal && (
+        <section className="px-4 pb-8">
+          <div className="mb-4 flex items-baseline justify-between px-1">
+            <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink-muted">Guías</h2>
+            <Link href="/guias" className="text-[13px] text-ink-muted transition-colors hover:text-gold">
+              Ver todas →
+            </Link>
+          </div>
+          <Link
+            href={`/guias/${guiaCartaNatal.slug}`}
+            className="flex items-center gap-4 rounded-[14px] border border-line bg-surface px-4 py-3.5 transition-colors duration-150 hover:border-gold"
+          >
+            <span
+              className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full text-xl"
+              style={{ background: "rgba(123,111,160,0.12)" }}
+            >
+              📖
+            </span>
+            <div>
+              <p className="text-[13px] font-semibold text-ink">{guiaCartaNatal.title}</p>
+              {guiaCartaNatal.description && (
+                <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-ink-muted">
+                  {guiaCartaNatal.description}
+                </p>
+              )}
+            </div>
+          </Link>
+        </section>
+      )}
+
       {/* Horóscopo por signo */}
       <section className="px-4 pb-8">
         <h2 className="mb-4 px-1 text-[13px] font-semibold uppercase tracking-wider text-ink-muted">
@@ -196,17 +227,6 @@ export default function LandingPage() {
           ))}
         </div>
       </section>
-
-      {guiaCartaNatal && (
-        <section className="px-4 pb-8">
-          <Link
-            href={`/guias/${guiaCartaNatal.slug}`}
-            className="block text-center text-[12px] text-ink-muted hover:text-gold"
-          >
-            Guía: {guiaCartaNatal.title} →
-          </Link>
-        </section>
-      )}
 
       <SiteFooter />
 
