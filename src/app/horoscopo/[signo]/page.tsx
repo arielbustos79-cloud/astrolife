@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { notFound, permanentRedirect } from "next/navigation";
 import { NavHeader } from "@/components/ui/NavHeader";
-import { ZODIAC_SIGNS, getZodiacSign } from "@/lib/zodiac";
+import { ZODIAC_SIGNS } from "@/lib/zodiac";
 import { getSignoInfo } from "@/lib/signos-info";
 import { generarHoroscopo } from "@/lib/horoscopo-servidor";
 import { getGuiasPublicadas } from "@/lib/guias";
@@ -14,6 +15,21 @@ export async function generateStaticParams() {
 
 function capitalize(s: string) {
   return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+// Busca el signo ignorando tildes y mayúsculas ("géminis" -> geminis).
+// Devuelve null si el slug no corresponde a ningún signo.
+function resolverSigno(slug: string) {
+  let texto = slug;
+  try {
+    texto = decodeURIComponent(slug);
+  } catch {}
+  const id = texto
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+  return ZODIAC_SIGNS.find((s) => s.id === id) ?? null;
 }
 
 function fechaHoy() {
@@ -38,8 +54,12 @@ export async function generateMetadata({
 }: {
   params: Promise<{ signo: string }>;
 }): Promise<Metadata> {
-  const { signo } = await params;
-  const sign = getZodiacSign(signo);
+  const { signo: slug } = await params;
+  const sign = resolverSigno(slug);
+  if (!sign) {
+    return { title: "Signo no encontrado", robots: { index: false, follow: false } };
+  }
+  const signo = sign.id;
   const fecha = capitalize(fechaHoy());
   const fechaT = fechaCorta();
 
@@ -70,9 +90,13 @@ export default async function HoroscopoSignoPage({
 }: {
   params: Promise<{ signo: string }>;
 }) {
-  const { signo } = await params;
+  const { signo: slug } = await params;
 
-  const sign = getZodiacSign(signo);
+  const sign = resolverSigno(slug);
+  if (!sign) notFound();
+  // /horoscopo/géminis (con tilde) -> /horoscopo/geminis
+  if (sign.id !== slug) permanentRedirect(`/horoscopo/${sign.id}`);
+  const signo = sign.id;
   const info = getSignoInfo(signo);
 
   let horoscopo = { texto: "", aspectos: [] as string[], planeta: "" };
